@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>לוח תקופת מבחנים</title>
+<meta name="claude:search" content="מתכנן תקופת מבחנים לסטודנטים בעברית. בוחרים מחלקה וקורסים, ורואים לוח חודשי עם מבחנים, מרתונים, זמני למידה ומספר הימים בין מבחן למבחן. אפשר להוסיף, לערוך ולמחוק.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17233f;--mute:#5c6885;--line:#d6deee;--blue:#2647c9;--exam:#c4314b;--mar:#ffe05c;--study:#cdeedd;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10182b;--card:#1a2440;--ink:#e9eefc;--mute:#9daaca;--line:#2e3b60;--blue:#8ea5ff;--exam:#ff8095;--mar:#6e5a00;--study:#1f4d39;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10182b;--card:#1a2440;--ink:#e9eefc;--mute:#9daaca;--line:#2e3b60;--blue:#8ea5ff;--exam:#ff8095;--mar:#6e5a00;--study:#1f4d39;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.6rem;margin:4px 0}h2{font-size:1.1rem;margin:24px 0 8px}p{color:var(--mute);margin:4px 0 12px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%}
+button{cursor:pointer}.main{background:var(--blue);color:var(--bg);border-color:var(--blue);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+label.course{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.cal>div{background:var(--card);min-height:70px;padding:2px;font-size:.75rem}.cal>.head{min-height:0;text-align:center;font-weight:500}
+.ev{display:block;width:100%;border:0;border-radius:3px;padding:1px 3px;margin-top:2px;font-size:.68rem;line-height:1.25;text-align:right;overflow-wrap:anywhere}
+.exam{background:var(--exam);color:var(--bg)}.marathon{background:var(--mar)}.study{background:var(--study)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.gap{border-right:3px dashed var(--blue);margin-right:18px;padding:8px 12px;color:var(--blue);font-weight:700}
+dialog{width:min(420px,92vw);max-height:85vh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px}
+dialog::backdrop{background:#0008}dialog h2{margin-top:0}dialog label{display:block;margin-bottom:8px}dialog label>input:not([type=checkbox]),dialog label>select{display:block;width:100%}dialog label.course{display:flex}
+.wide{display:block;width:100%;margin-bottom:8px}#app{padding-bottom:72px}#plus{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;font-size:1.8rem;padding:0}
+</style>
+</head>
+<body><main id="app"></main><dialog id="dlg"></dialog>
+<script>
+// [קורס, תאריך מבחן, תאריך מרתון, התחלה, סיום] מתוך קובץ המרתונים תשפ״ז
+const DEPTS={"אזרחית": [["תורת החוזק 2", "2027-02-02", "2027-01-29", "10:00", "14:00"]], "ביוטכנולוגיה": [["מכניקת זרמים", "", "2027-02-14", "17:00", "21:00"], ["מאזן חומר ואנרגיה", "", "2027-02-10", "11:00", "15:00"], ["ביולוגיה מולקולרית", "", "2027-02-05", "09:00", "13:00"], ["כימיה אורגנית 2", "", "", "", ""]], "חשמל ואלקטרוניקה": [["מד״ח", "2027-02-09", "2027-02-07", "09:00", "13:00"], ["מבוא להנדסת חשמל", "2027-02-17", "2027-02-14", "", ""], ["מבוא למדעי המחשב ושפת C", "2027-02-23", "2027-02-19", "09:00", "13:00"], ["מוליכים למחצה", "2027-02-18", "2027-02-15", "", ""], ["הסתברות וסטטיסטיקה", "2027-02-24", "2027-02-21", "09:00", "14:00"]], "מכונות": [["דינמיקה של גוף קשיח", "2027-02-24", "2027-02-22", "10:00", "14:00"], ["משוואות דיפרנציאליות מכ", "2027-02-07", "2027-02-04", "09:00", "13:00"], ["דינמיקה של חלקיקים", "2027-02-15", "2027-02-12", "10:00", "14:00"], ["אותות ומערכות", "2027-02-18", "2027-02-16", "09:00", "13:00"], ["סטטיסטיקה והסתברות מכ", "2027-02-04", "2027-01-29", "10:00", "14:00"], ["מכניקת מוצקים 2", "2027-02-14", "2027-02-09", "12:00", "16:00"], ["מבוא לבקרה", "2027-02-07", "2027-02-05", "10:00", "14:00"], ["מבוא לגרפיקה הנדסית", "2027-02-18", "2027-02-11", "10:00", "14:00"], ["מכניקת מוצקים 1", "2027-02-21", "2027-02-16", "12:00", "16:00"], ["תרמודינמיקה", "2027-02-15", "2027-02-12", "09:00", "13:00"], ["מכניקת זורמים", "2027-02-14", "2027-02-12", "10:00", "14:00"]], "מתמטיקה": [["חדוו״א 1מ", "2027-02-07", "2027-02-04", "09:00", "13:00"], ["חדוו״א 2מ", "2027-02-07", "2027-02-04", "14:00", "18:00"], ["חדוו\"א 1", "2027-02-09", "2027-02-07", "09:00", "13:00"], ["חדוו״א 2", "2027-02-09", "2027-02-07", "15:00", "19:00"], ["אלגברה מ", "2027-02-16", "2027-02-14", "09:00", "13:00"], ["אלגברה 1מח", "2027-02-21", "2027-02-18", "10:00", "14:00"], ["אלגברה 1", "2027-02-14", "2027-02-11", "10:00", "14:00"]], "פיזיקה": [["פיזיקה 2 מ'", "2027-02-14", "2027-02-11", "09:00", "13:00"], ["פיזיקה 2 מכ'", "2027-02-24", "2027-02-22", "09:00", "13:00"], ["פיזיקה 1 תעו\"נ", "2027-02-05", "2027-02-03", "09:00", "13:00"], ["פיזיקה 1 אז'", "2027-02-21", "2027-02-18", "17:00", "21:00"], ["פיזיקה 2 תעו\"נ", "2027-02-11", "2027-02-09", "09:00", "13:00"], ["פיזיקה 1 תוכנה", "2027-02-23", "2027-02-21", "09:00", "13:00"]], "תוכנה": [["מבני נתונים ומבוא לאלגוריתמים", "2027-02-25", "2027-02-23", "10:00", "14:00"], ["מערכות מסדי נתונים", "2027-02-18", "2027-02-15", "09:00", "13:00"], ["אלגברה 1 מח", "2027-02-21", "2027-02-18", "10:00", "14:00"], ["מבוא לסטטיסטיקה והסתברות", "2027-02-21", "2027-02-17", "15:00", "20:00"], ["משוואות דיפרנציאליות", "2027-02-07", "2027-02-05", "09:00", "13:00"], ["לוגיקה", "2027-02-11", "2027-02-09", "16:00", "21:00"]], "תעשייה וניהול": [["תכן שיטות העבודה", "2027-02-22", "2027-02-19", "10:00", "14:00"], ["אספקה", "2027-02-11", "2027-02-09", "15:30", "20:00"], ["ניהול איכות סטטיסטי", "2027-02-16", "2027-02-12", "10:00", "14:00"], ["כריית נתונים", "2027-02-19", "2027-02-17", "09:00", "13:00"], ["סימולציה ספרותית", "2027-02-25", "2027-02-23", "09:00", "14:00"], ["מסדי נתונים", "2027-02-12", "2027-02-10", "09:00", "13:00"], ["תכן מערך", "2027-02-17", "2027-02-11", "09:00", "14:00"], ["מבוא למדעי המחשב", "2027-02-22", "2027-02-18", "", ""], ["מבוא לכלכלה", "2027-02-23", "2027-02-21", "", ""], ["חשבונאות פיננסית", "2027-02-07", "2027-02-05", "09:30", "14:30"], ["הסתברות", "2027-02-17", "2027-02-12", "09:00", "14:00"], ["סטטיסטיקה", "2027-02-10", "2027-02-08", "09:00", "14:00"], ["סטוכסטים", "2027-02-14", "2027-02-11", "09:00", "14:00"], ["תכנות מערכות מתקדם בפייתון", "2027-02-22", "2027-02-19", "09:00", "13:00"]]};
+const SHARED=["מתמטיקה","פיזיקה"],key=c=>c[0].replace(/\s/g,"")+c[1];
+const coursesOf=d=>{const own=DEPTS[d],seen=new Set(own.map(key));return own.concat(SHARED.flatMap(k=>DEPTS[k].filter(c=>!seen.has(key(c)))))};
+const TYPES={exam:"מבחן",marathon:"מרתון",study:"למידה / אחר"};
+let S={dept:"",items:[],ready:false,month:"2027-01"};
+try{S=JSON.parse(localStorage.getItem("exams2"))||S}catch(e){}
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>d.toISOString().slice(0,10),day=s=>new Date(s+"T00:00:00Z"),fmt=s=>day(s).toLocaleDateString("he-IL",{day:"numeric",month:"long",weekday:"short",timeZone:"UTC"});
+const uid=()=>Math.random().toString(36).slice(2),hours=x=>x.from?x.from+(x.to?"–"+x.to:""):"";
+function save(){try{localStorage.setItem("exams2",JSON.stringify(S))}catch(e){}render()}
+function popup(html,locked){const d=$("dlg");d.innerHTML=html;d.oncancel=e=>{if(locked)e.preventDefault()};if(!d.open)d.showModal()}
+function askDept(){popup(`<h2>לאיזו מחלקה אתם שייכים?</h2>${Object.keys(DEPTS).filter(d=>!SHARED.includes(d)).map(d=>`<button class="wide" data-d="${d}">${d}</button>`).join("")}`,true);
+ $("dlg").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>askCourses(b.dataset.d))}
+function askCourses(dept){popup(`<h2>אילו מבחנים רלוונטיים אליכם?</h2>${coursesOf(dept).map((c,i)=>`${i==DEPTS[dept].length?"<h3>קורסי מתמטיקה ופיזיקה</h3>":""}<label class="course"><input type="checkbox" data-i="${i}"><span>${c[0]}<br><small>מבחן: ${c[1]?fmt(c[1]):"טרם נקבע"}<br>מרתון: ${c[2]?fmt(c[2])+" "+(c[3]||""):"טרם נקבע"}</small></span></label>`).join("")}
+ <p id="msg"></p><div class="row"><button class="main" id="go">הצגת הלוח שלי</button><button id="back">חזרה</button></div>`,true);
+ $("back").onclick=askDept;
+ $("go").onclick=()=>{const picked=[...$("dlg").querySelectorAll("[data-i]:checked")];if(!picked.length){$("msg").textContent="סמנו לפחות מבחן אחד";return}
+  S={dept,items:[],ready:true};picked.forEach(x=>{const [name,ex,mar,from,to]=coursesOf(dept)[x.dataset.i];if(ex)S.items.push({id:uid(),type:"exam",name,date:ex});if(mar)S.items.push({id:uid(),type:"marathon",name,date:mar,from,to})});
+  S.month=(S.items.map(x=>x.date).sort()[0]||"2027-02").slice(0,7);$("dlg").close();save()}}
+function editEvent(id){const e=S.items.find(x=>x.id==id)||{type:"study",name:"",date:S.month+"-01"};
+ popup(`<h2>${id?"עריכת אירוע":"אירוע חדש"}</h2><label>שם האירוע<input id="n" value="${esc(e.name)}"></label>
+ <label>סוג<select id="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k==e.type?"selected":""}>${v}</option>`).join("")}</select></label>
+ <label>תאריך<input id="d" type="date" value="${e.date}"></label>
+ <label>משעה (לא חובה)<input id="from" type="time" value="${e.from||""}"></label><label>עד שעה (לא חובה)<input id="to" type="time" value="${e.to||""}"></label>
+ <p id="msg"></p><div class="row"><button class="main" id="ok">שמירה</button><button id="cancel">ביטול</button>${id?`<button id="del">מחיקה</button>`:""}</div>`);
+ $("cancel").onclick=()=>$("dlg").close();
+ if(id)$("del").onclick=()=>{S.items=S.items.filter(x=>x.id!=id);$("dlg").close();save()};
+ $("ok").onclick=()=>{const v={id:id||uid(),name:$("n").value.trim(),type:$("t").value,date:$("d").value,from:$("from").value,to:$("to").value};
+  const err=!v.name?"חסר שם לאירוע":!v.date?"חסר תאריך":v.to&&(!v.from||v.to<=v.from)?"שעת הסיום צריכה להיות אחרי שעת ההתחלה":"";
+  if(err){$("msg").textContent=err;return}
+  S.items=S.items.filter(x=>x.id!=v.id).concat(v);S.month=v.date.slice(0,7);$("dlg").close();save()}}
+function render(){
+ const a=$("app");
+ if(!S.ready){a.innerHTML="<h1>לוח תקופת מבחנים</h1>";askDept();return}
+ const items=[...S.items].sort((x,y)=>(x.date+(x.from||"")).localeCompare(y.date+(y.from||"")));
+ const first=day(S.month+"-01"),n=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
+ let cells=["א","ב","ג","ד","ה","ו","ש"].map(d=>`<div class="head">${d}</div>`).join("")+"<div></div>".repeat(first.getUTCDay());
+ for(let d=1;d<=n;d++){const k=S.month+"-"+String(d).padStart(2,"0");cells+=`<div>${d}${items.filter(x=>x.date==k).map(x=>`<button class="ev ${x.type}" data-e="${x.id}">${x.type=="marathon"?"מרתון ":""}${esc(x.name)} ${x.from||""}</button>`).join("")}</div>`}
+ let prev=null,list="";
+ for(const x of items){
+  if(x.type=="exam"){if(prev){const g=(day(x.date)-day(prev))/864e5-1;list+=`<div class="gap">${g<0?"שני מבחנים באותו יום":g==0?"בלי יום הפסקה":g==1?"יום אחד בין המבחנים":g+" ימים בין המבחנים"}</div>`}prev=x.date}
+  list+=`<div class="item ${x.type=="exam"?"":x.type}"><div><b>${TYPES[x.type]}: ${esc(x.name)}</b><div>${fmt(x.date)} ${hours(x)}</div></div><button data-e="${x.id}">עריכה</button></div>`}
+ a.innerHTML=`<div class="row between"><h1>${esc(S.dept)}</h1><button id="reset">החלפת מחלקה</button></div>
+ <div class="row between"><button id="prev">חודש קודם</button><b>${first.toLocaleDateString("he-IL",{month:"long",year:"numeric",timeZone:"UTC"})}</b><button id="next">חודש הבא</button></div><p></p>
+ <div class="cal">${cells}</div><h2>הרצף שלי</h2>${list||"<p>הלוח ריק. לחצו על + להוספת אירוע.</p>"}
+ <button class="main" id="plus" aria-label="הוספת אירוע">+</button>`;
+ const move=k=>{const m=day(S.month+"-01");m.setUTCMonth(m.getUTCMonth()+k);S.month=iso(m).slice(0,7);save()};
+ $("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);$("plus").onclick=()=>editEvent();
+ $("reset").onclick=()=>{const b=$("reset");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="הלוח יימחק. ללחוץ שוב";return}S.ready=false;save()};
+ a.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>editEvent(b.dataset.e));
+}
+render();
+</script></body></html>
